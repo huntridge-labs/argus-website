@@ -17,6 +17,7 @@ export default function App() {
     totalReleases: number | null;
     contributors: number | null;
     totalCommits: number | null;
+    scanners: number | null;
     loading: boolean;
     error: boolean;
   }>({
@@ -27,6 +28,7 @@ export default function App() {
     totalReleases: null,
     contributors: null,
     totalCommits: null,
+    scanners: null,
     loading: true,
     error: false,
   });
@@ -34,16 +36,23 @@ export default function App() {
   useEffect(() => {
     const fetchGitHubData = async () => {
       try {
-        const [repoResponse, releaseResponse, contributorsResponse, commitsResponse] = await Promise.all([
+        const [repoResponse, releaseResponse, contributorsResponse, commitsResponse, actionsResponse] = await Promise.all([
           fetch("https://api.github.com/repos/huntridge-labs/argus"),
           fetch("https://api.github.com/repos/huntridge-labs/argus/releases"),
           fetch("https://api.github.com/repos/huntridge-labs/argus/contributors"),
           fetch("https://api.github.com/repos/huntridge-labs/argus/commits?per_page=1"),
+          fetch("https://api.github.com/repos/huntridge-labs/argus/contents/.github/actions"),
         ]);
 
         const repoData = await repoResponse.json();
         const releaseData = await releaseResponse.json();
         const contributorsData = await contributorsResponse.json();
+
+        const actionsData = await actionsResponse.json();
+        const scannerCount = Array.isArray(actionsData)
+          ? actionsData.filter((item: { name: string }) => item.name.startsWith("scanner-")).length
+          : null;
+
 
         // Parse total commit count from the Link header rel="last" page param
         let totalCommits = null;
@@ -63,6 +72,7 @@ export default function App() {
           totalReleases: Array.isArray(releaseData) ? releaseData.length : null,
           contributors: Array.isArray(contributorsData) ? contributorsData.length : null,
           totalCommits,
+          scanners: scannerCount, 
           loading: false,
           error: false,
         });
@@ -76,6 +86,7 @@ export default function App() {
           totalReleases: null,
           contributors: null,
           totalCommits: null,
+          scanners: 12, 
           loading: false,
           error: true,
         });
@@ -678,7 +689,7 @@ export default function App() {
             {[
               { icon: <Award size={24} />, label: "Latest Release", value: githubStats.latestRelease ?? "—" },
               { icon: <GitBranch size={24} />, label: "Total Releases", value: githubStats.totalReleases != null ? String(githubStats.totalReleases) : "—" },
-              { icon: <Shield size={24} />, label: "Scanners Supported", value: "11" },
+              { icon: <Shield size={24} />, label: "Scanners Supported", value: githubStats.scanners != null ? String(githubStats.scanners) : "—" },
               { icon: <Eye size={24} />, label: "Last Updated", value: formatDate(githubStats.releaseDate) },
             ].map((metric, index) => (
               <motion.div
