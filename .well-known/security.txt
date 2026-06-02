@@ -1,0 +1,5 @@
+Contact: security@huntridgelabs.com
+Expires: 2027-01-01T00:00:00.000Z
+Acknowledgments: https://github.com/huntridge-labs/argus/security/advisories
+Policy: https://github.com/huntridge-labs/argus/blob/main/SECURITY.md
+Canonical: https://argus.huntridgelabs.com/.well-known/security.txt
